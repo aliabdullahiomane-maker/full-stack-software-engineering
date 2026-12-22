@@ -1,25 +1,24 @@
 import { Body, Controller, Get, Param, Post, Query } from '@nestjs/common';
+import { ParseObjectIdPipe } from '@nestjs/mongoose';
 import { CommunitiesService } from './communities.service';
-import type { Community } from './community.interface';
+import { CreateCommunityDto } from './dto/create-community.dto';
 
 @Controller('communities')
 export class CommunitiesController {
   constructor(private readonly communitiesService: CommunitiesService) {}
 
   @Get()
-  findAll(@Query('search') search?: string): Community[] {
+  findAll(@Query('search') search?: string) {
     return this.communitiesService.findAll(search);
   }
 
   @Get(':id')
-  findOne(@Param('id') id: string): Community {
+  findOne(@Param('id', ParseObjectIdPipe) id: string) {
     return this.communitiesService.findOne(id);
   }
 
   @Post()
-  create(
-    @Body() body: { name: string; description: string; type: string },
-  ): Community {
-    return this.communitiesService.create(body);
+  create(@Body() dto: CreateCommunityDto) {
+    return this.communitiesService.create(dto);
   }
 }
